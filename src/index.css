@@ -1,0 +1,397 @@
+
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import 'tailwindcss';
+
+/* ========================================
+   DESIGN SYSTEM — DARK EDITORIAL
+======================================== */
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-paper: var(--theme-background);
+  --color-surface: var(--theme-surface, color-mix(in srgb, var(--theme-background) 88%, white));
+  --color-sunken: var(--theme-sunken, color-mix(in srgb, var(--theme-background) 92%, black));
+  --color-ink: var(--theme-ink, #EEF2FA);
+  --color-muted: var(--theme-muted-text, var(--theme-muted, #9BA8BD));
+  --color-line: var(--theme-line, color-mix(in srgb, var(--theme-background) 68%, #536078));
+
+  --color-get: var(--theme-accent);
+  --color-get-text: var(--theme-accent-text, var(--color-get));
+  --color-plum: var(--theme-secondary, color-mix(in srgb, var(--theme-accent) 65%, #D89AC9));
+  --color-post: var(--theme-post, color-mix(in srgb, var(--theme-accent) 65%, #8BDDE7));
+  --color-num: var(--theme-num, color-mix(in srgb, var(--theme-accent) 65%, #F0C77E));
+  --color-plum-text: var(--theme-plum-text, var(--color-plum));
+  --color-post-text: var(--theme-post-text, var(--color-post));
+  --color-num-text: var(--theme-num-text, var(--color-num));
+  --color-tint: var(--theme-tint, color-mix(in srgb, var(--theme-background) 78%, var(--theme-accent)));
+  --color-glow: color-mix(in srgb, var(--theme-accent) 10%, transparent);
+}
+
+:root {
+  --theme-background: #0D1424;
+  --theme-accent: #7C9CFF;
+  --employment-green: #4ADE80;
+}
+
+[data-theme='neon-lime'] {
+  --theme-background: #10110F;
+  --theme-accent: #C5F467;
+}
+
+[data-theme='dark-cyan'] {
+  --theme-background: #0B111B;
+  --theme-accent: #67D9E8;
+}
+
+[data-theme='soft-violet'] {
+  --theme-background: #121018;
+  --theme-accent: #B69AE8;
+}
+
+[data-theme='forest-mint'] {
+  --theme-background: #101719;
+  --theme-accent: #70C9B5;
+}
+
+[data-theme='graphite-orange'] {
+  --theme-background: #171719;
+  --theme-accent: #E39B78;
+}
+
+[data-theme='platinum'] {
+  --theme-background: #11131A;
+  --theme-accent: #A8B5C8;
+}
+
+[data-theme='arctic-white'] {
+  --theme-background: #F7F8FA;
+  --theme-surface: #FFFFFF;
+  --theme-sunken: #EEF1F5;
+  --theme-ink: #202938;
+  --theme-muted: #687588;
+  --theme-line: #DFE4EB;
+  --theme-accent: #496B9B;
+  --theme-secondary: #7188AD;
+  --theme-muted-text: #626F82;
+  --theme-post: #648D85;
+  --theme-num: #A77B4B;
+  --theme-plum-text: #5B6E8D;
+  --theme-post-text: #537472;
+  --theme-num-text: #886847;
+  --theme-tint: #E8EDF3;
+}
+
+[data-theme='warm-ivory'] {
+  --theme-background: #F5F2EC;
+  --theme-surface: #FFFEFB;
+  --theme-sunken: #EEEAE2;
+  --theme-ink: #292C2B;
+  --theme-muted: #777B76;
+  --theme-muted-text: #676B67;
+  --theme-line: #DEDAD1;
+  --theme-accent: #587A70;
+  --theme-accent-text: #4F6A62;
+  --theme-secondary: #9B8BAE;
+  --theme-post: #6E91A0;
+  --theme-num: #A77B4B;
+  --theme-plum-text: #6F667B;
+  --theme-post-text: #556D76;
+  --theme-num-text: #826442;
+  --theme-tint: #E8E1D7;
+}
+
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme='arctic-white'],
+[data-theme='warm-ivory'] {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  background: var(--color-paper);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(
+      ellipse 60rem 40rem at 90% -15%,
+      color-mix(in srgb, var(--color-get) 5%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 45rem 35rem at -15% 35%,
+      color-mix(in srgb, var(--color-get) 3%, transparent),
+      transparent 70%
+    ),
+    var(--color-paper);
+  background-repeat: no-repeat;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01';
+  font-kerning: normal;
+  transition: color 220ms ease, background-color 220ms ease;
+}
+
+/* ========================================
+   SELECTION & SCROLLBAR
+======================================== */
+
+::selection {
+  background: var(--color-get);
+  color: var(--color-paper);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--color-paper);
+  border-radius: 20px;
+  background: var(--color-line);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-get);
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-get);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+/* ========================================
+   HERO BACKGROUND
+======================================== */
+
+.hero-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-grid::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -3rem;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 3%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 3%) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(
+    ellipse 75% 70% at 50% 15%,
+    black 15%,
+    transparent 85%
+  );
+  content: '';
+  pointer-events: none;
+}
+
+/* ========================================
+   BUTTONS
+======================================== */
+
+.btn-primary {
+  background: var(--color-get);
+  color: var(--color-paper);
+  box-shadow: 0 8px 30px -12px color-mix(in srgb, var(--color-get) 22%, transparent);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px -10px color-mix(in srgb, var(--color-get) 28%, transparent);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ========================================
+   INTERACTIVE ELEMENTS
+======================================== */
+
+.surface-hover {
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+.surface-hover:hover {
+  border-color: color-mix(in srgb, var(--color-get) 35%, transparent);
+  background-color: var(--color-tint);
+}
+
+.text-accent {
+  color: var(--color-get);
+}
+
+.border-accent {
+  border-color: color-mix(in srgb, var(--color-get) 35%, transparent);
+}
+
+.theme-popover {
+  box-shadow: 0 18px 48px -20px rgb(0 0 0 / 75%);
+}
+
+.theme-swatch-background {
+  background-color: var(--theme-background);
+}
+
+.theme-swatch-accent {
+  background-color: var(--theme-accent);
+}
+
+.employment-status {
+  color: var(--employment-green);
+}
+
+.employment-dot {
+  background-color: var(--employment-green);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--employment-green) 45%, transparent);
+  animation: employment-pulse 2.2s ease-out infinite;
+}
+
+/* ========================================
+   ANIMATIONS
+======================================== */
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stream {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  @keyframes employment-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--employment-green) 45%, transparent);
+    }
+
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--employment-green) 0%, transparent);
+    }
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.arrive {
+  animation: arrive 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.stream {
+  animation: stream 300ms ease-out both;
+}
+
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+.pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 640px) {
+  .hero-grid::before {
+    inset-inline: -1rem;
+    background-size: 40px 40px;
+  }
+}
+
