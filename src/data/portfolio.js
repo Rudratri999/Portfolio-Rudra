@@ -70,9 +70,10 @@ export const projects = [
     description:
       'A full-stack application for managing organisations, members, roles, projects and tasks. Responsive frontend interfaces and backend REST APIs with JWT authentication and role-based access control, plus Redis caching, WebSocket-based real-time communication and database migrations.',
     features: ['Role-based access control', 'Real-time updates over WebSockets', 'Redis caching', 'Alembic migrations'],
-    stack: ['Python', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Alembic', 'JWT', 'Redis', 'Docker'],
+    stack: ['React', 'Python', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Alembic', 'JWT', 'Redis', 'Docker'],
     // Drawn as the stack diagram on the card. Use only real technologies.
     layers: [
+      { name: 'Client', items: ['React'] },
       { name: 'API', items: ['FastAPI', 'JWT auth', 'Role-based access', 'WebSockets'] },
       { name: 'Data', items: ['PostgreSQL', 'SQLAlchemy', 'Alembic', 'Redis cache'] },
       { name: 'Infra', items: ['Docker'] },
