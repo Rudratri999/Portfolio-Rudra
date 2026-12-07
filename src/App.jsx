@@ -1,5 +1,5 @@
 
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar'
 import { DEFAULT_THEME, themes } from './components/ThemeSwitcher'
 import Hero from './components/Hero'
@@ -19,15 +19,27 @@ function getStoredTheme() {
 
 export default function App() {
   const [selectedTheme, setSelectedTheme] = useState(getStoredTheme)
+  const previousTheme = useRef(selectedTheme)
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = selectedTheme
     window.localStorage.setItem('portfolio-theme', selectedTheme)
 
+    let transitionTimeout
+    if (previousTheme.current !== selectedTheme) {
+      document.documentElement.dataset.themeChanging = 'true'
+      transitionTimeout = window.setTimeout(() => {
+        delete document.documentElement.dataset.themeChanging
+      }, 260)
+    }
+    previousTheme.current = selectedTheme
+
     const themeColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--color-paper')
       .trim()
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor)
+
+    return () => window.clearTimeout(transitionTimeout)
   }, [selectedTheme])
 
   return (

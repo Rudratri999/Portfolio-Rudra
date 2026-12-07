@@ -1,5 +1,7 @@
 
 import MethodBadge from './MethodBadge'
+import { motion } from 'motion/react'
+import usePrefersReducedMotion from './usePrefersReducedMotion'
 
 export default function Endpoint({
   id,
@@ -9,11 +11,20 @@ export default function Endpoint({
   description,
   children,
 }) {
+  const shouldReduceMotion = usePrefersReducedMotion()
+
   return (
-    <section
+    <motion.section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-28"
+      className="section-reveal scroll-mt-28"
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12, margin: '0px 0px -40px 0px' }}
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.55,
+        ease: [0.2, 0.7, 0.2, 1],
+      }}
     >
       {/* Section heading */}
       <div className="mb-9">
@@ -55,6 +66,6 @@ export default function Endpoint({
       <div className="min-w-0">
         {children}
       </div>
-    </section>
+    </motion.section>
   )
 }

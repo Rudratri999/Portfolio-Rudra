@@ -9,8 +9,11 @@ A personal developer portfolio built with React and Vite, featuring a dark visua
 - JavaScript (JSX)
 - Vite
 - Tailwind CSS 4
+- Motion for React
+- Three.js and React Three Fiber for the lazy-loaded desktop hero scene
 - Schibsted Grotesk
 - JetBrains Mono
+- Theme-aware CSS transitions, viewport reveals and reduced-motion support
 
 ## Getting Started
 
@@ -68,12 +71,16 @@ src/
 │   ├── Endpoint.jsx
 │   ├── Experience.jsx
 │   ├── Hero.jsx
+│   ├── HeroScene.jsx
 │   ├── JsonView.jsx
 │   ├── MethodBadge.jsx
 │   ├── Projects.jsx
+│   ├── Reveal.jsx
 │   ├── Sidebar.jsx
 │   ├── Skills.jsx
-│   └── Tags.jsx
+│   ├── Tags.jsx
+│   ├── ThemeSwitcher.jsx
+│   └── usePrefersReducedMotion.js
 ├── data/
 │   └── portfolio.js
 ├── App.jsx
@@ -125,6 +132,10 @@ Individual section layouts and interactions:
 ```text
 src/components/
 ```
+
+The hero's procedural 3D scene is loaded only on desktop when reduced motion is
+not enabled. Mobile, reduced-motion and WebGL-unavailable experiences use a
+lightweight CSS illustration instead.
 
 ## Deployment
 

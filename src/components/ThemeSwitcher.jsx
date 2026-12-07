@@ -170,7 +170,7 @@ export default function ThemeSwitcher({ selectedTheme, onThemeChange }) {
         <div
           ref={popoverRef}
           id={popoverId}
-          className="theme-popover fixed z-[100] flex w-[min(18rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-line bg-surface p-2"
+          className="theme-popover theme-popover-enter fixed z-[100] flex w-[min(18rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-line bg-surface p-2"
           style={{ left: 0, top: 0 }}
         >
           <div className="px-3 pb-2 pt-2">

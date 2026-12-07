@@ -54,7 +54,9 @@ function useIndicator(active, axis) {
         element.scrollIntoView({
           block: 'nearest',
           inline: 'nearest',
-          behavior: 'smooth',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'auto'
+            : 'smooth',
         })
       }
     }

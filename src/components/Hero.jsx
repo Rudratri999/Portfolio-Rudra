@@ -1,6 +1,8 @@
 
-import { useRef, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
 import JsonView from './JsonView'
+import usePrefersReducedMotion from './usePrefersReducedMotion'
 import {
   profile,
   contact,
@@ -9,6 +11,36 @@ import {
   projects,
   skills,
 } from '../data/portfolio'
+
+const HeroScene = lazy(() => import('./HeroScene'))
+
+const revealUp = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0 },
+}
+
+function SceneFallback() {
+  return (
+    <div className="orb-fallback" aria-hidden="true">
+      <span className="orb-fallback-core" />
+      <span className="orb-fallback-ring orb-fallback-ring-one" />
+      <span className="orb-fallback-ring orb-fallback-ring-two" />
+      <span className="orb-fallback-ring orb-fallback-ring-three" />
+    </div>
+  )
+}
+
+class SceneErrorBoundary extends Component {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children
+  }
+}
 
 // Mock API endpoints generated from actual portfolio data.
 const endpoints = [
@@ -49,6 +81,7 @@ function ApiExplorer() {
   const [active, setActive] = useState(0)
   const [firstLoad, setFirstLoad] = useState(true)
   const tabs = useRef([])
+  const shouldReduceMotion = usePrefersReducedMotion()
   const current = endpoints[active]
 
   function select(index) {
@@ -146,6 +179,16 @@ function ApiExplorer() {
               }`}
             >
               {endpoint.path}
+              {isActive && (
+                <motion.span
+                  layoutId="api-active-endpoint"
+                  className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-get"
+                  transition={shouldReduceMotion
+                    ? { duration: 0 }
+                    : { type: 'spring', stiffness: 420, damping: 36 }}
+                  aria-hidden="true"
+                />
+              )}
             </button>
           )
         })}
@@ -178,12 +221,15 @@ function ApiExplorer() {
         </div>
 
         {/* JSON response */}
-        <div
+        <motion.div
           key={active}
           className="max-h-[22rem] overflow-auto px-2 py-5 sm:px-4"
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: 'easeOut' }}
         >
           <JsonView data={current.data} delay={firstLoad ? 450 : 0} />
-        </div>
+        </motion.div>
       </div>
 
       {/* Window footer */}
@@ -201,70 +247,95 @@ function ApiExplorer() {
 }
 
 export default function Hero() {
+  const shouldReduceMotion = usePrefersReducedMotion()
+  const [isSmallScreen, setIsSmallScreen] = useState(
+    () => window.matchMedia('(max-width: 1023px)').matches,
+  )
+  const entranceVariants = {
+    hidden: {},
+    visible: {
+      transition: shouldReduceMotion
+        ? { duration: 0 }
+        : { delayChildren: 0.04, staggerChildren: 0.08 },
+    },
+  }
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 1023px)')
+    const updateScreenSize = (event) => setIsSmallScreen(event.matches)
+
+    mediaQuery.addEventListener('change', updateScreenSize)
+    return () => mediaQuery.removeEventListener('change', updateScreenSize)
+  }, [])
+
+  const shouldRender3d = !shouldReduceMotion && !isSmallScreen
+
   return (
     <section
       id="about"
       aria-labelledby="about-title"
       className="hero-grid pb-16 pt-16 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
     >
-      {/* Intro label */}
-      <div className="arrive flex items-center gap-3">
-        <span className="h-px w-8 bg-get" />
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(18rem,0.92fr)] lg:gap-4">
+        <motion.div
+          variants={entranceVariants}
+          initial={shouldReduceMotion ? false : 'hidden'}
+          animate="visible"
+        >
+          <motion.div variants={revealUp} className="flex items-center gap-3">
+            <span className="h-px w-8 bg-get" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-get-text">
+              Introduction
+            </span>
+          </motion.div>
 
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-get-text">
-          Introduction
-        </span>
-      </div>
+          <motion.h1
+            id="about-title"
+            variants={{
+              hidden: {},
+              visible: {
+                transition: shouldReduceMotion
+                  ? { duration: 0 }
+                  : { staggerChildren: 0.08 },
+              },
+            }}
+            className="mt-7 max-w-5xl text-[clamp(3.35rem,8vw,6.7rem)] font-semibold leading-[0.88] tracking-[-0.075em]"
+          >
+            <motion.span variants={revealUp} className="hero-title-line block text-ink">
+              Trivedi
+            </motion.span>
+            <motion.span variants={revealUp} className="hero-title-line mt-2 block text-get-text">
+              Rudra<span className="text-muted">.</span>
+            </motion.span>
+          </motion.h1>
 
-      {/* Main heading */}
-      <h1
-        id="about-title"
-        className="arrive mt-7 max-w-5xl text-[clamp(3.5rem,9vw,7.5rem)] font-semibold leading-[0.88] tracking-[-0.075em]"
-        style={{ animationDelay: '80ms' }}
-      >
-        <span className="block text-ink">
-          Trivedi
-        </span>
+          <motion.div
+            variants={revealUp}
+            className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2"
+          >
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-muted sm:text-sm">
+              {profile.role}
+            </span>
+            <span className="h-1 w-1 rounded-full bg-get" />
+            <span className="text-sm text-muted">{profile.location}</span>
+          </motion.div>
 
-        <span className="mt-2 block text-get-text">
-          Rudra<span className="text-muted">.</span>
-        </span>
-      </h1>
+          <motion.p
+            variants={revealUp}
+            className="mt-7 max-w-[55ch] text-base leading-[1.9] text-muted sm:text-lg"
+          >
+            {profile.intro}
+          </motion.p>
 
-      {/* Role */}
-      <div
-        className="arrive mt-8 flex flex-wrap items-center gap-x-4 gap-y-2"
-        style={{ animationDelay: '140ms' }}
-      >
-        <span className="font-mono text-xs uppercase tracking-[0.12em] text-muted sm:text-sm">
-          {profile.role}
-        </span>
-
-        <span className="h-1 w-1 rounded-full bg-get" />
-
-        <span className="text-sm text-muted">
-          {profile.location}
-        </span>
-      </div>
-
-      {/* Introduction */}
-      <p
-        className="arrive mt-7 max-w-[55ch] text-base leading-[1.9] text-muted sm:text-lg"
-        style={{ animationDelay: '180ms' }}
-      >
-        {profile.intro}
-      </p>
-
-      {/* Actions */}
-      <div
-        className="arrive mt-9 flex flex-wrap items-center gap-3"
-        style={{ animationDelay: '230ms' }}
-      >
+          <motion.div
+            variants={revealUp}
+            className="mt-9 flex flex-wrap items-center gap-3"
+          >
         {profile.resumeFile && (
           <a
             href={profile.resumeFile}
             download
-            className="inline-flex items-center gap-2.5 rounded-lg bg-get px-4 py-3 text-sm font-semibold text-paper transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-10px_var(--color-glow)]"
+            className="btn-primary inline-flex items-center gap-2.5 rounded-lg px-4 py-3 text-sm font-semibold"
           >
             <svg
               className="h-4 w-4"
@@ -340,12 +411,41 @@ export default function Hero() {
           Get in touch
           <span aria-hidden="true">↗</span>
         </a>
+          </motion.div>
+        </motion.div>
+
+        <motion.div
+          className="hero-scene-wrap relative mx-auto aspect-square w-full max-w-[29rem] lg:ml-auto"
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.65,
+            delay: shouldReduceMotion ? 0 : 0.32,
+            ease: [0.2, 0.7, 0.2, 1],
+          }}
+        >
+          <div className="hero-scene-glow" aria-hidden="true" />
+          {shouldRender3d ? (
+            <SceneErrorBoundary fallback={<SceneFallback />}>
+              <Suspense fallback={<SceneFallback />}>
+                <HeroScene />
+              </Suspense>
+            </SceneErrorBoundary>
+          ) : (
+            <SceneFallback />
+          )}
+          <span className="sr-only">
+            Abstract metallic sphere with orbiting geometric rings.
+          </span>
+        </motion.div>
       </div>
 
       {/* Profile facts */}
-      <dl
-        className="arrive mt-14 grid gap-7 border-y border-line py-7 sm:grid-cols-3 sm:gap-5"
-        style={{ animationDelay: '330ms' }}
+      <motion.dl
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.5, delay: shouldReduceMotion ? 0 : 0.65 }}
+        className="mt-14 grid gap-7 border-y border-line py-7 sm:grid-cols-3 sm:gap-5"
       >
         {profile.facts.map((fact, index) => (
           <div key={fact.label} className="relative">
@@ -358,7 +458,7 @@ export default function Hero() {
             </dd>
           </div>
         ))}
-      </dl>
+      </motion.dl>
 
       {/* API explorer */}
       <div className="mt-20 sm:mt-24">

@@ -9,7 +9,7 @@ export default function MethodBadge({ method = 'GET', size = 'md' }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border font-mono font-medium tracking-wide ${
+      className={`inline-flex items-center rounded-md border font-mono font-medium tracking-wide transition-transform duration-200 hover:scale-[1.04] ${
         sizes[size] || sizes.md
       } ${
         isPost

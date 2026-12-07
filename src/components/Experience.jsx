@@ -1,5 +1,6 @@
 
 import Endpoint from './Endpoint'
+import Reveal from './Reveal'
 import Tags from './Tags'
 import { experience } from '../data/portfolio'
 
@@ -18,8 +19,10 @@ export default function Experience() {
 
         <div className="space-y-12">
           {experience.map((job, index) => (
-            <article
+            <Reveal
+              as="article"
               key={`${job.company}-${job.period}`}
+              delay={index * 90}
               className="relative pl-9"
             >
               {/* Timeline marker */}
@@ -96,7 +99,7 @@ export default function Experience() {
               {index !== experience.length - 1 && (
                 <div className="mt-10 border-b border-line" />
               )}
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>
