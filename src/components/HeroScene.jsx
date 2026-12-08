@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import * as THREE from 'three'
+import { useEffect, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { MathUtils } from 'three'
 
 function OrbFallback() {
   return (
@@ -13,7 +13,34 @@ function OrbFallback() {
   )
 }
 
-function Orb() {
+function MobileFrameScheduler({ active }) {
+  const invalidate = useThree((state) => state.invalidate)
+
+  useEffect(() => {
+    if (!active) return undefined
+
+    let frameId
+    let lastFrame = 0
+
+    function scheduleFrame(timestamp) {
+      if (timestamp - lastFrame >= 1000 / 30) {
+        invalidate()
+        lastFrame = timestamp
+      }
+
+      frameId = window.requestAnimationFrame(scheduleFrame)
+    }
+
+    invalidate()
+    frameId = window.requestAnimationFrame(scheduleFrame)
+
+    return () => window.cancelAnimationFrame(frameId)
+  }, [active, invalidate])
+
+  return null
+}
+
+function Orb({ isMobile }) {
   const root = useRef()
   const rings = useRef([])
   const accentMaterial = useRef()
@@ -42,15 +69,15 @@ function Orb() {
 
     const elapsed = state.clock.elapsedTime
     root.current.rotation.y += delta * 0.12
-    root.current.rotation.x = THREE.MathUtils.damp(
+    root.current.rotation.x = MathUtils.damp(
       root.current.rotation.x,
-      state.pointer.y * 0.12,
+      Math.sin(elapsed * 0.24) * 0.035 + (isMobile ? 0 : state.pointer.y * 0.12),
       2,
       delta,
     )
-    root.current.rotation.z = THREE.MathUtils.damp(
+    root.current.rotation.z = MathUtils.damp(
       root.current.rotation.z,
-      -state.pointer.x * 0.12,
+      Math.sin(elapsed * 0.18) * 0.025 + (isMobile ? 0 : -state.pointer.x * 0.12),
       2,
       delta,
     )
@@ -65,7 +92,7 @@ function Orb() {
     <group ref={root}>
       <group scale={0.85}>
         <mesh>
-          <sphereGeometry args={[1.06, 64, 64]} />
+          <sphereGeometry args={[1.06, isMobile ? 32 : 64, isMobile ? 32 : 64]} />
           <meshPhysicalMaterial
             color="#b9c9dc"
             metalness={0.78}
@@ -78,16 +105,26 @@ function Orb() {
         </mesh>
 
         <mesh scale={1.035}>
-          <sphereGeometry args={[1.06, 48, 48]} />
-          <meshPhysicalMaterial
-            color="#dce8f4"
-            metalness={0.18}
-            roughness={0.08}
-            transmission={0.22}
-            thickness={0.8}
-            transparent
-            opacity={0.34}
-          />
+          <sphereGeometry args={[1.06, isMobile ? 24 : 48, isMobile ? 24 : 48]} />
+          {isMobile ? (
+            <meshStandardMaterial
+              color="#dce8f4"
+              metalness={0.18}
+              roughness={0.2}
+              transparent
+              opacity={0.24}
+            />
+          ) : (
+            <meshPhysicalMaterial
+              color="#dce8f4"
+              metalness={0.18}
+              roughness={0.08}
+              transmission={0.22}
+              thickness={0.8}
+              transparent
+              opacity={0.34}
+            />
+          )}
         </mesh>
 
         {[1.48, 1.68, 1.86].map((radius, index) => (
@@ -102,7 +139,9 @@ function Orb() {
               index * 0.55,
             ]}
           >
-            <torusGeometry args={[radius, index === 1 ? 0.009 : 0.014, 12, 160]} />
+            <torusGeometry
+              args={[radius, index === 1 ? 0.009 : 0.014, isMobile ? 6 : 12, isMobile ? 64 : 160]}
+            />
             <meshStandardMaterial
               ref={index === 0 ? accentMaterial : undefined}
               color={index === 0 ? '#7C9CFF' : '#9eb6d1'}
@@ -122,19 +161,23 @@ function Orb() {
   )
 }
 
-function Scene() {
+function Scene({ active, isMobile }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 5.2], fov: 38 }}
-      dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+      dpr={isMobile ? 1 : [1, 1.5]}
+      frameloop={!active ? 'never' : isMobile ? 'demand' : 'always'}
+      gl={{
+        alpha: true,
+        antialias: !isMobile,
+        powerPreference: 'low-power',
+      }}
       fallback={<OrbFallback />}
       aria-hidden="true"
     >
-      <Suspense fallback={null}>
-        <ambientLight intensity={0.65} />
-        <Orb />
-      </Suspense>
+      <ambientLight intensity={0.65} />
+      <Orb isMobile={isMobile} />
+      {isMobile && <MobileFrameScheduler active={active} />}
     </Canvas>
   )
 }
@@ -154,17 +197,51 @@ function canUseWebGL() {
 }
 
 export default function HeroScene() {
+  const sceneRef = useRef(null)
   const [webglAvailable, setWebglAvailable] = useState(false)
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia('(max-width: 1023px)').matches,
+  )
+  const [isVisible, setIsVisible] = useState(true)
+  const [isPageVisible, setIsPageVisible] = useState(() => !document.hidden)
 
   useEffect(() => {
     setWebglAvailable(canUseWebGL())
   }, [])
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 1023px)')
+    const updateScreenSize = (event) => setIsMobile(event.matches)
+
+    mediaQuery.addEventListener('change', updateScreenSize)
+    return () => mediaQuery.removeEventListener('change', updateScreenSize)
+  }, [])
+
+  useEffect(() => {
+    const element = sceneRef.current
+    if (!element) return undefined
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: '100px' },
+    )
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const updatePageVisibility = () => setIsPageVisible(!document.hidden)
+
+    document.addEventListener('visibilitychange', updatePageVisibility)
+    return () => document.removeEventListener('visibilitychange', updatePageVisibility)
+  }, [])
+
   if (!webglAvailable) return <OrbFallback />
 
   return (
-    <div className="hero-scene-canvas" aria-hidden="true">
-      <Scene />
+    <div ref={sceneRef} className="hero-scene-canvas" aria-hidden="true">
+      <Scene active={isVisible && isPageVisible} isMobile={isMobile} />
     </div>
   )
 }

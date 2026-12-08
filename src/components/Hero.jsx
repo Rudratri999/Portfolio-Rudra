@@ -248,9 +248,8 @@ function ApiExplorer() {
 
 export default function Hero() {
   const shouldReduceMotion = usePrefersReducedMotion()
-  const [isSmallScreen, setIsSmallScreen] = useState(
-    () => window.matchMedia('(max-width: 1023px)').matches,
-  )
+  const sceneWrapRef = useRef(null)
+  const [sceneNearViewport, setSceneNearViewport] = useState(false)
   const entranceVariants = {
     hidden: {},
     visible: {
@@ -260,15 +259,30 @@ export default function Hero() {
     },
   }
 
+  const shouldRender3d = !shouldReduceMotion
+
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 1023px)')
-    const updateScreenSize = (event) => setIsSmallScreen(event.matches)
+    const element = sceneWrapRef.current
+    if (!element) return undefined
 
-    mediaQuery.addEventListener('change', updateScreenSize)
-    return () => mediaQuery.removeEventListener('change', updateScreenSize)
+    if (!('IntersectionObserver' in window)) {
+      setSceneNearViewport(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSceneNearViewport(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '100px' },
+    )
+    observer.observe(element)
+
+    return () => observer.disconnect()
   }, [])
-
-  const shouldRender3d = !shouldReduceMotion && !isSmallScreen
 
   return (
     <section
@@ -276,8 +290,9 @@ export default function Hero() {
       aria-labelledby="about-title"
       className="hero-grid pb-16 pt-16 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28"
     >
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(18rem,0.92fr)] lg:gap-4">
+      <div className="hero-intro-layout grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(18rem,0.92fr)] lg:gap-4">
         <motion.div
+          className="hero-intro-content"
           variants={entranceVariants}
           initial={shouldReduceMotion ? false : 'hidden'}
           animate="visible"
@@ -415,6 +430,7 @@ export default function Hero() {
         </motion.div>
 
         <motion.div
+          ref={sceneWrapRef}
           className="hero-scene-wrap relative mx-auto aspect-square w-full max-w-[29rem] lg:ml-auto"
           initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -425,7 +441,7 @@ export default function Hero() {
           }}
         >
           <div className="hero-scene-glow" aria-hidden="true" />
-          {shouldRender3d ? (
+          {shouldRender3d && sceneNearViewport ? (
             <SceneErrorBoundary fallback={<SceneFallback />}>
               <Suspense fallback={<SceneFallback />}>
                 <HeroScene />

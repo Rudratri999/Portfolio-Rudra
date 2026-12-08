@@ -581,6 +581,35 @@ button {
   }
 }
 
+@media (max-width: 1023px) {
+  .hero-intro-layout {
+    position: relative;
+  }
+
+  .hero-intro-content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .hero-scene-wrap {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    right: -2rem;
+    width: clamp(150px, 42vw, 184px);
+    max-width: none;
+    margin: 0;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  .hero-scene-glow {
+    filter: none;
+    opacity: 0.65;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover {
     transform:
