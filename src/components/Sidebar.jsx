@@ -11,11 +11,17 @@ function useActiveSection() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        })
+        const activeEntry = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              Math.abs(a.boundingClientRect.top - window.innerHeight * 0.3) -
+              Math.abs(b.boundingClientRect.top - window.innerHeight * 0.3),
+          )[0]
+
+        if (activeEntry) setActive(activeEntry.target.id)
       },
-      { rootMargin: '-30% 0px -60% 0px' },
+      { rootMargin: '-20% 0px -65% 0px' },
     )
 
     ids.forEach((id) => {
@@ -283,7 +289,7 @@ export default function Sidebar({ selectedTheme, onThemeChange }) {
           <ul className="relative flex w-max gap-1 py-3">
             {hBox && (
               <span
-                className="absolute bottom-2 left-0 top-2 rounded-lg border border-line bg-surface transition-[transform,width] duration-300 ease-out"
+                className="absolute bottom-2 left-0 top-2 rounded-lg border border-line bg-surface transition-[transform,width] duration-500 ease-out"
                 style={hBox}
                 aria-hidden="true"
               >
